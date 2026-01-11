@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAKONTRAK | AI Credit Tracker</title>
+    <!-- Retro Pixel Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+            --neon-yellow: #fff01f;
+            --neon-blue: #0ff0fc;
+            --dark-void: #020205;
+            --grid-color: rgba(0, 240, 252, 0.15);
+        }
+
+        body {
+            background-color: var(--dark-void);
+            color: #fff;
+            font-family: 'Press Start 2P', cursive;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Moving Grid Background */
+        .retro-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center bottom;
+            transform: perspective(300px) rotateX(20deg) scale(1.5);
+            transform-origin: center bottom;
+            animation: gridMove 20s linear infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: center 0;
+            }
+
+            100% {
+                background-position: center 800px;
+            }
+
+            /* Creates forward motion */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 4px 4px 0px #ff00ff;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            line-height: 1.5;
+            color: var(--neon-yellow);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Player Card (Service) */
+        .player-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid var(--neon-blue);
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .player-card::before {
+            content: "PLAYER 1";
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: var(--dark-void);
+            padding: 0 10px;
+            color: var(--neon-blue);
+            font-size: 0.8rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .service-name {
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .service-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        /* Health Bar */
+        .health-bar-container {
+            width: 100%;
+            height: 25px;
+            background: #333;
+            border: 2px solid #fff;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .health-bar-fill {
+            height: 100%;
+            width: 100%;
+            /* JS will adjust */
+            background: var(--neon-green);
+            transition: width 0.5s, background-color 0.5s;
+        }
+
+        .health-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.7rem;
+            text-shadow: 1px 1px 0 #000;
+            white-space: nowrap;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #ccc;
+            margin-top: 10px;
+        }
+
+        /* Blink Animation for Low Health */
+        @keyframes blink {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .low-ammo {
+            animation: blink 0.5s infinite;
+            color: var(--neon-red);
+        }
+
+        /* Glitch Effect */
+        .game-over-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--neon-red);
+            color: #000;
+            border: none;
+            font-family: 'Press Start 2P', cursive;
+            cursor: pointer;
+            margin-top: 15px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            animation: glitch 2s infinite;
+        }
+
+        .game-over-btn:hover {
+            background: #fff;
+        }
+
+        /* Cheat Codes Section */
+        .cheat-codes {
+            margin-top: 60px;
+            border-top: 4px dashed #fff;
+            padding-top: 30px;
+        }
+
+        .cheat-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #555;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .cheat-item:hover {
+            transform: translateX(10px);
+            border-color: var(--neon-green);
+            background: rgba(57, 255, 20, 0.1);
+        }
+
+        .cheat-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 50px;
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .back-link:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="retro-grid"></div>
+
+    <div class="header">
+        <h1>BAKONTRAK</h1>
+        <p style="font-size: 0.7rem; color: var(--neon-blue); margin-top:20px;">[ BRING HOME THE BACON ]</p>
+    </div>
+
+    <div class="container" id="cards-container">
+        <!-- JS will populate cards here -->
+    </div>
+
+    <div class="container cheat-codes">
+        <h2 style="color: var(--neon-green); text-align:center; margin-bottom:30px;">[ BYPASS DETECTED ]</h2>
+        <div id="cheats-list">
+            <!-- JS will populate alternatives here -->
+        </div>
+    </div>
+
+    <a href="index.html" class="back-link">
+        << RETURN TO BUBUJEE.COM</a>
+
+            <script>
+                // Mock Data for AI Services Status
+                const services = [
+                    {
+                        name: 'ChatGPT Plus',
+                        domain: 'openai.com',
+                        credits: 12, // Low
+                        maxCredits: 40, // 40 msgs / 3 hours
+                        resetTime: Date.now() + 1000 * 60 * 45, // 45 mins from now
+                        alternatives: [
+                            { name: 'Perplexity', desc: 'Free unlimited searches', url: 'https://perplexity.ai' },
+                            { name: 'Claude Sonnet', desc: 'Smarter logic', url: 'https://claude.ai' }
+                        ]
+                    },
+                    {
+                        name: 'Midjourney',
+                        domain: 'midjourney.com',
+                        credits: 0, // EMPTY
+                        maxCredits: 200, // fast hours
+                        resetTime: Date.now() + 1000 * 60 * 60 * 24 * 2, // 2 days
+                        alternatives: [
+                            { name: 'Leonardo.ai', desc: '150 free credits daily!', url: 'https://leonardo.ai' },
+                            { name: 'Bing Create', desc: 'DALL-E 3 for free', url: 'https://bing.com/images/create' }
+                        ]
+                    },
+                    {
+                        name: 'Claude Pro',
+                        domain: 'anthropic.com',
+                        credits: 85, // Healthy
+                        maxCredits: 100,
+                        resetTime: Date.now() + 1000 * 60 * 60 * 4, // 4 hours
+                        alternatives: []
+                    }
+                ];
+
+                function renderTracker() {
+                    const container = document.getElementById('cards-container');
+                    const cheatsContainer = document.getElementById('cheats-list');
+
+                    services.forEach((service, index) => {
+                        // Calculate Health Percentage
+                        const pct = (service.credits / service.maxCredits) * 100;
+                        let color = 'var(--neon-green)';
+                        let statusText = 'CHILLING';
+                        let btnHtml = '';
+
+                        // Health Logic (The BAKONTRAK Scale)
+                        if (pct <= 0) {
+                            color = '#333'; // Dead
+                            statusText = 'STILL COOKED';
+                            btnHtml = `<button class="game-over-btn" onclick="window.open('${service.alternatives[0]?.url}')">GET BACK ON TRAK: USE ${service.alternatives[0]?.name.toUpperCase()}</button>`;
+                        } else if (pct < 30) {
+                            color = 'var(--neon-red)';
+                            statusText = 'BACON BURNING';
+                        } else if (pct < 60) {
+                            color = 'var(--neon-yellow)';
+                            statusText = 'SIZZLING';
+                        }
+
+                        // Render Card
+                        const card = document.createElement('div');
+                        card.className = 'player-card';
+                        if (pct < 30 && pct > 0) card.classList.add('low-ammo-border'); // Optional extra class
+
+                        // Favicon
+                        const logo = `https://www.google.com/s2/favicons?domain=${service.domain}&sz=64`;
+
+                        card.innerHTML = `
+                    <div class="card-header">
+                        <div>
+                            <img src="${logo}" class="service-logo">
+                            <span class="service-name">${service.name}</span>
+                        </div>
+                        <span style="color:${color}">${statusText}</span>
+                    </div>
+                    
+                    <div class="health-bar-container">
+                        <div class="health-bar-fill" style="width: ${pct}%; background-color: ${color};"></div>
+                        <div class="health-text">${service.credits} / ${service.maxCredits} HP</div>
+                    </div>
+
+                    <div class="stats-row">
+                        <span class="${pct < 30 ? 'low-ammo' : ''}">AMMO: ${Math.floor(pct)}%</span>
+                        <span id="timer-${index}">RESET: CALCULATING...</span>
+                    </div>
+
+                    ${btnHtml}
+                `;
+                        container.appendChild(card);
+
+                        // Populate Cheat Codes if critical/depleted
+                        if (pct < 50 && service.alternatives.length > 0) {
+                            service.alternatives.forEach(alt => {
+                                const cheat = document.createElement('div');
+                                cheat.className = 'cheat-item';
+                                cheat.onclick = () => window.open(alt.url, '_blank');
+                                cheat.innerHTML = `
+                            <span class="cheat-icon">💾</span>
+                            <div>
+                                <div style="color:var(--neon-green); margin-bottom:5px;">UNLOCK: ${alt.name}</div>
+                                <div style="font-size:0.6rem; color:#aaa;">${alt.desc}</div>
+                            </div>
+                        `;
+                                cheatsContainer.appendChild(cheat);
+                            });
+                        }
+
+                        // Start Timer
+                        startTimer(service.resetTime, `timer-${index}`);
+                    });
+                }
+
+                function startTimer(targetTime, elementId) {
+                    setInterval(() => {
+                        const now = Date.now();
+                        const diff = targetTime - now;
+
+                        if (diff <= 0) {
+                            document.getElementById(elementId).innerText = "RESET: RECHARGED!";
+                            return;
+                        }
+
+                        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                        document.getElementById(elementId).innerText = `RESET: ${hours}h ${minutes}m ${seconds}s`;
+                    }, 1000);
+                }
+
+                // Init
+                document.addEventListener('DOMContentLoaded', renderTracker);
+
+            </script>
+</body>
+
+</html>
